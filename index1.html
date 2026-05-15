@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Simple Room Story Crafter</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#111;color:#fff;font-family:sans-serif;padding:20px;display:flex;justify-content:center}
+.box{width:100%;max-width:600px;background:#1c1c25;padding:20px;border-radius:10px}
+input,textarea,button{width:100%;margin:6px 0;padding:10px;border-radius:6px;border:none}
+textarea{min-height:140px;background:#0f0f15;color:#fff}
+input{background:#0f0f15;color:#fff}
+button{background:#ff4bb5;color:#111;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>Room Story Crafter</h2>
+
+  <input id="name" placeholder="Room name">
+  <textarea id="notes" placeholder="Describe the room..."></textarea>
+  <button id="go">Craft Story</button>
+
+  <textarea id="out" placeholder="Story will appear here..." readonly></textarea>
+
+  <small>Set your key in code → const KEY = "YOUR_GROQ_API_KEY"</small>
+</div>
+
+<script>
+const KEY = "YOUR_GROQ_API_KEY";
+const URL = "https://api.groq.com/openai/v1/chat/completions";
+
+async function craft(){
+  const name = document.getElementById("name").value || "Unnamed Room";
+  const notes = document.getElementById("notes").value || "(no notes)";
+
+  const prompt = `Write a short atmospheric scene about a room called "${name}". Notes: ${notes}. One paragraph.`;
+
+  const body = {
+    model:"llama-3.1-70b-versatile",
+    messages:[
+      {role:"system",content:"Write immersive room scenes. Return only prose."},
+      {role:"user",content:prompt}
+    ],
+    temperature:0.8,
+    max_tokens:200
+  };
+
+  const res = await fetch(URL,{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization":"Bearer "+KEY
+    },
+    body:JSON.stringify(body)
+  });
+
+  const data = await res.json();
+  document.getElementById("out").value = data.choices[0].message.content.trim();
+}
+
+document.getElementById("go").onclick = craft;
+</scriptt>
+</body>
+</html>
